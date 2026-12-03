@@ -1,0 +1,180 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Starfield from '../components/Starfield.astro';
+import {
+  creativeCategories,
+  creativeProjects,
+} from '../data/creativeProjects';
+---
+
+<Layout title="Ferdi Yudiansyah | Creative Works">
+  <Starfield />
+
+  <main class="relative min-h-screen max-w-6xl mx-auto px-6 py-12 md:py-20">
+    <!-- Top bar -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-white/10">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl glass text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition"
+      >
+        <span>←</span>
+        <span>Back to Portfolio</span>
+      </a>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Creative categories">
+        <button
+          data-filter="all"
+          class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition"
+        >
+          All
+        </button>
+        {creativeCategories.map((cat) => (
+          <button
+            data-filter={cat.id}
+            class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white hover:bg-white/10 transition"
+          >
+            {cat.label}
+          </button>
+        ))}
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="mt-12 md:mt-16">
+      <p class="text-xs tracking-[0.3em] font-semibold text-cyan-300 uppercase">
+        CREATIVE ARCHIVE // VISUALS &amp; MOTION
+      </p>
+      <h1 class="mt-4 font-display font-bold text-4xl md:text-6xl text-white">
+        Creative <span class="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">Works</span>
+      </h1>
+      <p class="mt-4 max-w-2xl text-slate-400 text-base md:text-lg leading-relaxed">
+        A collection of my visual explorations across Graphic Design, 3D Design &amp; Animation, and Video Editing.
+      </p>
+    </section>
+
+    <!-- Categories & Projects -->
+    <div class="mt-14 space-y-16">
+      {creativeCategories.map((cat) => {
+        const items = creativeProjects.filter((p) => p.category === cat.id);
+        return (
+          <section data-category-section={cat.id} class="category-section scroll-mt-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 mb-6">
+              <div>
+                <p class="text-xs font-mono tracking-widest text-cyan-300">CATEGORY // {cat.code}</p>
+                <h2 class="mt-1 font-display font-bold text-2xl md:text-3xl text-white">
+                  {cat.label}
+                </h2>
+              </div>
+              <p class="text-sm text-slate-400">{cat.description}</p>
+            </div>
+
+            {items.length === 0 ? (
+              <div class="rounded-3xl glass p-8 text-center text-slate-400 text-sm">
+                No projects added in {cat.label} yet.
+              </div>
+            ) : (
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {items.map((item) => (
+                  <article class="group rounded-3xl overflow-hidden glass flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(124,58,237,0.2)]">
+                    <div class="relative aspect-video bg-slate-900 overflow-hidden">
+                      {item.mediaType === 'video' ? (
+                        <video
+                          src={item.media}
+                          controls
+                          preload="metadata"
+                          class="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={item.media}
+                          alt={item.title}
+                          loading="lazy"
+                          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
+                      {item.year && (
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/60 text-slate-200 border border-white/10">
+                          {item.year}
+                        </span>
+                      )}
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col">
+                      <h3 class="font-display font-bold text-lg text-white">{item.title}</h3>
+                      <p class="mt-2 text-sm text-slate-400 leading-relaxed flex-1">
+                        {item.description}
+                      </p>
+
+                      <div class="mt-4 flex flex-wrap gap-2">
+                        {item.tools.map((tool) => (
+                          <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/5 border border-white/10 text-cyan-200">
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+
+                      {item.link && (
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-cyan-200 transition"
+                        >
+                          View project <span>↗</span>
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+
+    <footer class="mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>© {new Date().getFullYear()} Ferdi Yudiansyah · Built with Astro + Tailwind</p>
+      <a href="/" class="text-cyan-300 hover:text-cyan-200 transition font-semibold">
+        Return to Main Portfolio →
+      </a>
+    </footer>
+  </main>
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll('.filter-btn');
+  const sections = document.querySelectorAll('.category-section');
+
+  const activeClasses = [
+    'bg-gradient-to-r',
+    'from-violet-600',
+    'to-cyan-500',
+    'text-white',
+    'shadow-lg',
+    'shadow-violet-600/30',
+  ];
+  const inactiveClasses = ['glass', 'text-slate-300'];
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter');
+
+      buttons.forEach((b) => {
+        b.classList.remove(...activeClasses);
+        b.classList.add(...inactiveClasses);
+      });
+      btn.classList.remove(...inactiveClasses);
+      btn.classList.add(...activeClasses);
+
+      sections.forEach((sec) => {
+        const cat = sec.getAttribute('data-category-section');
+        if (filter === 'all' || filter === cat) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+    });
+  });
+</script>
