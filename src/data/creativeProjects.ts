@@ -64,6 +64,15 @@ export const creativeProjects: CreativeProject[] = [
     year: '2024',
   },
   {
+    title: 'September IG Post Template',
+    description: 'A template for Instagram banner that will be cut in 3 post with the theme of coffee and autumn season',
+    category: 'graphic-design',
+    tools: ['Figma'],
+    media: '/creative/graphic-design/IGSeptemberBannerDesign.png',
+    mediaType: 'image',
+    year: '2024',
+  },
+  {
     title: 'Dragon Head 3D Model',
     description: 'A dragon head sculpted in Blender',
     category: '3d-design-and-animation',
