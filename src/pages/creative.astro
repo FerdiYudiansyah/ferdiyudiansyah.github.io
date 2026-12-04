@@ -10,9 +10,9 @@ import {
 <Layout title="Ferdi Yudiansyah | Creative Works">
   <Starfield />
 
-  <main class="relative min-h-screen max-w-6xl mx-auto px-6 py-12 md:py-20">
+  <main class="relative min-h-screen max-w-6xl mx-auto px-6 md:pr-28 py-12 pb-28 md:py-20">
     <!-- Top bar -->
-    <header class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-white/10">
+    <header class="flex items-center justify-between gap-4 pb-8 border-b border-white/10">
       <a
         href="/"
         class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl glass text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition"
@@ -20,23 +20,6 @@ import {
         <span>←</span>
         <span>Back to Portfolio</span>
       </a>
-
-      <nav class="flex flex-wrap items-center gap-2" aria-label="Creative categories">
-        <button
-          data-filter="all"
-          class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition"
-        >
-          All
-        </button>
-        {creativeCategories.map((cat) => (
-          <button
-            data-filter={cat.id}
-            class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white hover:bg-white/10 transition"
-          >
-            {cat.label}
-          </button>
-        ))}
-      </nav>
     </header>
 
     <!-- Hero -->
@@ -73,16 +56,22 @@ import {
                 No projects added in {cat.label} yet.
               </div>
             ) : (
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div data-project-grid class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {items.map((item) => (
-                  <article class="group rounded-3xl overflow-hidden glass flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(124,58,237,0.2)]">
+                  <article
+                    data-media-type={item.mediaType ?? 'image'}
+                    data-year={item.year ?? '0'}
+                    class="project-card group rounded-3xl overflow-hidden glass flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(124,58,237,0.2)]"
+                  >
                     <div class="relative aspect-video bg-slate-900 overflow-hidden">
                       {item.mediaType === 'video' ? (
                         <video
                           src={item.media}
-                          controls
+                          loop
+                          muted
+                          playsinline
                           preload="metadata"
-                          class="w-full h-full object-cover"
+                          class="creative-video w-full h-full object-cover cursor-pointer"
                         />
                       ) : (
                         <img
@@ -140,41 +129,270 @@ import {
       </a>
     </footer>
   </main>
+
+  <!-- Desktop: floating right rail -->
+  <aside
+    class="hidden md:flex fixed right-6 lg:right-12 top-1/2 -translate-y-1/2 z-50 flex-col items-center gap-1.5 p-3 rounded-3xl glass shadow-[0_0_40px_rgba(124,58,237,0.25)]"
+    aria-label="Creative filters"
+  >
+    <button
+      data-filter="all"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center bg-gradient-to-br from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-600/40 transition-all duration-300"
+      aria-label="All Categories"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        All Categories
+      </span>
+    </button>
+    <button
+      data-filter="graphic-design"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      aria-label="Graphic Design"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        Graphic Design
+      </span>
+    </button>
+    <button
+      data-filter="3d-design-and-animation"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      aria-label="3D Design & Animation"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        3D Design &amp; Animation
+      </span>
+    </button>
+    <button
+      data-filter="video-editing"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      aria-label="Video Editing"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        Video Editing
+      </span>
+    </button>
+
+    <div class="w-8 h-px bg-white/10 my-1"></div>
+
+    <button
+      data-media-filter="all"
+      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center bg-white/15 text-white transition-all duration-300"
+      aria-label="All Media"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        All Media
+      </span>
+    </button>
+    <button
+      data-media-filter="image"
+      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      aria-label="Images Only"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        Images Only
+      </span>
+    </button>
+    <button
+      data-media-filter="video"
+      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      aria-label="Videos Only"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        Videos Only
+      </span>
+    </button>
+
+    <div class="w-8 h-px bg-white/10 my-1"></div>
+
+    <button
+      data-sort-toggle
+      data-sort="desc"
+      class="sort-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-cyan-300 hover:text-white hover:bg-white/10 transition-all duration-300"
+      aria-label="Sort by year"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
+      <span class="sort-tooltip pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+        Sort: Newest → Oldest
+      </span>
+    </button>
+  </aside>
+
+  <!-- Mobile & Tablet: floating bottom dock -->
+  <nav
+    class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-2 rounded-2xl glass shadow-[0_0_30px_rgba(124,58,237,0.35)] max-w-[95vw] overflow-x-auto"
+    aria-label="Creative filters mobile"
+  >
+    <button data-filter="all" class="filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-600 to-cyan-500 text-white transition" aria-label="All Categories">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+    </button>
+    <button data-filter="graphic-design" class="filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 transition" aria-label="Graphic Design">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+    </button>
+    <button data-filter="3d-design-and-animation" class="filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 transition" aria-label="3D Design & Animation">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+    </button>
+    <button data-filter="video-editing" class="filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 transition" aria-label="Video Editing">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+    </button>
+    <div class="w-px h-6 bg-white/10 mx-0.5 flex-none"></div>
+    <button data-media-filter="all" class="media-filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center bg-white/15 text-white transition" aria-label="All Media">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+    </button>
+    <button data-media-filter="image" class="media-filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 transition" aria-label="Images Only">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+    </button>
+    <button data-media-filter="video" class="media-filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 transition" aria-label="Videos Only">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+    </button>
+    <div class="w-px h-6 bg-white/10 mx-0.5 flex-none"></div>
+    <button data-sort-toggle data-sort="desc" class="sort-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-cyan-300 transition" aria-label="Sort by year">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
+    </button>
+  </nav>
 </Layout>
 
 <script>
   const buttons = document.querySelectorAll('.filter-btn');
+  const mediaButtons = document.querySelectorAll('.media-filter-btn');
+  const sortBtns = document.querySelectorAll('.sort-btn');
+  const sortTooltips = document.querySelectorAll('.sort-tooltip');
   const sections = document.querySelectorAll('.category-section');
 
+  let activeCategory = 'all';
+  let activeMedia = 'all';
+  let sortOrder: 'asc' | 'desc' = 'desc';
+
   const activeClasses = [
-    'bg-gradient-to-r',
+    'bg-gradient-to-br',
     'from-violet-600',
     'to-cyan-500',
     'text-white',
     'shadow-lg',
-    'shadow-violet-600/30',
+    'shadow-violet-600/40',
   ];
-  const inactiveClasses = ['glass', 'text-slate-300'];
+  const inactiveClasses = ['text-slate-400'];
+
+  function applyFilters() {
+    sections.forEach((sec) => {
+      const cat = sec.getAttribute('data-category-section');
+      const catMatch = activeCategory === 'all' || activeCategory === cat;
+
+      if (!catMatch) {
+        sec.classList.add('hidden');
+        sec.querySelectorAll('video').forEach((v) => v.pause());
+        return;
+      }
+
+      let visibleCount = 0;
+      sec.querySelectorAll('.project-card').forEach((card) => {
+        const type = card.getAttribute('data-media-type');
+        const mediaMatch = activeMedia === 'all' || activeMedia === type;
+        if (mediaMatch) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+          card.querySelectorAll('video').forEach((v) => v.pause());
+        }
+      });
+
+      if (visibleCount === 0) {
+        sec.classList.add('hidden');
+      } else {
+        sec.classList.remove('hidden');
+      }
+    });
+  }
+
+  function applySort(order: 'asc' | 'desc') {
+    document.querySelectorAll('[data-project-grid]').forEach((grid) => {
+      const cards = Array.from(grid.querySelectorAll('.project-card'));
+      cards.sort((a, b) => {
+        const yearA = parseInt(a.getAttribute('data-year') || '0', 10);
+        const yearB = parseInt(b.getAttribute('data-year') || '0', 10);
+        return order === 'asc' ? yearA - yearB : yearB - yearA;
+      });
+      cards.forEach((card) => grid.appendChild(card));
+    });
+  }
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-filter');
-
+      activeCategory = btn.getAttribute('data-filter') || 'all';
       buttons.forEach((b) => {
-        b.classList.remove(...activeClasses);
-        b.classList.add(...inactiveClasses);
-      });
-      btn.classList.remove(...inactiveClasses);
-      btn.classList.add(...activeClasses);
-
-      sections.forEach((sec) => {
-        const cat = sec.getAttribute('data-category-section');
-        if (filter === 'all' || filter === cat) {
-          sec.classList.remove('hidden');
+        const isMatch = b.getAttribute('data-filter') === activeCategory;
+        b.classList.remove(...activeClasses, ...inactiveClasses);
+        if (isMatch) {
+          b.classList.add(...activeClasses);
         } else {
-          sec.classList.add('hidden');
+          b.classList.add(...inactiveClasses);
+        }
+      });
+      applyFilters();
+    });
+  });
+
+  mediaButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeMedia = btn.getAttribute('data-media-filter') || 'all';
+      mediaButtons.forEach((b) => {
+        const isMatch = b.getAttribute('data-media-filter') === activeMedia;
+        b.classList.remove('bg-white/15', 'text-white', 'text-slate-400');
+        if (isMatch) {
+          b.classList.add('bg-white/15', 'text-white');
+        } else {
+          b.classList.add('text-slate-400');
+        }
+      });
+      applyFilters();
+    });
+  });
+
+  sortBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+      sortTooltips.forEach((tip) => {
+        tip.textContent =
+          sortOrder === 'asc' ? 'Sort: Oldest → Newest' : 'Sort: Newest → Oldest';
+      });
+      applySort(sortOrder);
+    });
+  });
+
+  // Sort newest first by default
+  applySort('desc');
+
+  // Autoplay videos when visible in viewport, pause when out of sight
+  const videos = document.querySelectorAll('.creative-video');
+  if ('IntersectionObserver' in window && videos.length) {
+    const videoObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    videos.forEach((v) => {
+      videoObserver.observe(v);
+      v.addEventListener('click', () => {
+        const video = v as HTMLVideoElement;
+        if (!video.controls) {
+          video.controls = true;
         }
       });
     });
-  });
+  }
 </script>
