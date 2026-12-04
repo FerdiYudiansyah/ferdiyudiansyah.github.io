@@ -1,0 +1,556 @@
+---
+// Reusable horizontal card carousel.
+// The consumer supplies the cards via the default slot; each card must have
+// the `data-carousel-item` attribute.
+interface Props {
+  id: string;
+  label?: string;
+  wrapperClass?: string;
+  trackClass?: string;
+  autoplay?: boolean;
+  interval?: number;
+  dots?: boolean;
+}
+
+const {
+  id,
+  label = 'Carousel',
+  wrapperClass = '',
+  trackClass = '',
+  autoplay = true,
+  interval = 5000,
+  dots = true,
+} = Astro.props;
+---
+
+<div
+  id={id}
+  data-carousel
+  data-autoplay={autoplay ? 'true' : 'false'}
+  data-interval={interval}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  class="relative"
+>
+  <div class:list={['relative', wrapperClass]}>
+    <button
+      type="button"
+      data-carousel-prev
+      class="absolute -left-1 md:left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full glass text-white flex items-center justify-center hover:bg-white/15 active:scale-90 transition"
+      aria-label="Previous"
+    >
+      ←
+    </button>
+
+    <div
+      data-carousel-track
+      class:list={[
+        'flex gap-5 overflow-x-auto snap-x snap-mandatory py-10',
+        trackClass,
+      ]}
+    >
+      <slot />
+    </div>
+
+    <button
+      type="button"
+      data-carousel-next
+      class="absolute -right-1 md:right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full glass text-white flex items-center justify-center hover:bg-white/15 active:scale-90 transition"
+      aria-label="Next"
+    >
+      →
+    </button>
+  </div>
+
+  {dots && <div data-carousel-dots class="flex justify-center gap-2 mt-2"></div>}
+</div>
+
+<script>
+  type CarouselRoot = HTMLElement;
+
+  // Native smooth scrolling is fixed by the browser and feels too fast here.
+  // Use a custom rAF animation so the duration can be controlled.
+  const SCROLL_DURATION = 900;
+  const NORMALIZE_DELAY = 200;
+
+  const visibleItems = (track: HTMLElement) =>
+    Array.from(track.querySelectorAll<HTMLElement>('[data-carousel-item]')).filter(
+      (item) => item.offsetParent !== null && !item.classList.contains('hidden')
+    );
+
+  document.querySelectorAll<CarouselRoot>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const dotsWrap = root.querySelector<HTMLElement>('[data-carousel-dots]');
+
+    if (!track || !prev || !next) return;
+
+    const autoplay = root.dataset.autoplay !== 'false';
+    const interval = Number(root.dataset.interval || 5000);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let dots: HTMLButtonElement[] = [];
+    let timer: number | undefined;
+    let scrollFrame: number | undefined;
+    let normalizeTimer: number | undefined;
+    let resizeTimer: number | undefined;
+    let snapDisabled = false;
+    let inView = true;
+
+    // All visible cards, including the duplicated edge cards.
+    const items = () => visibleItems(track);
+    // Only the real cards (used for dots and normalisation targets).
+    const originals = () =>
+      items().filter((item) => !item.hasAttribute('data-carousel-clone'));
+
+    const gapSize = () => {
+      const styles = getComputedStyle(track);
+      return parseFloat(styles.columnGap || styles.gap || '0') || 0;
+    };
+
+    const targetForItem = (item: HTMLElement) => {
+      const itemRect = item.getBoundingClientRect();
+      const trackRect = track.getBoundingClientRect();
+      // The scaled (inactive) card keeps the same centre, so this is safe.
+      return (
+        track.scrollLeft +
+        (itemRect.left + itemRect.width / 2) -
+        (trackRect.left + trackRect.width / 2)
+      );
+    };
+
+    const clampScroll = (value: number) => {
+      const max = track.scrollWidth - track.clientWidth;
+      return Math.max(0, Math.min(value, max));
+    };
+
+    // CSS scroll snapping fights a frame-by-frame animation, so suspend it
+    // while the carousel scrolls programmatically and restore it afterwards.
+    const disableSnap = () => {
+      if (snapDisabled) return;
+      track.style.scrollSnapType = 'none';
+      snapDisabled = true;
+    };
+
+    const restoreSnap = () => {
+      if (!snapDisabled) return;
+      track.style.scrollSnapType = '';
+      snapDisabled = false;
+    };
+
+    const cancelScrollAnimation = () => {
+      if (scrollFrame !== undefined) {
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = undefined;
+      }
+      restoreSnap();
+    };
+
+    const clearNormalizeTimer = () => {
+      if (normalizeTimer !== undefined) {
+        clearTimeout(normalizeTimer);
+        normalizeTimer = undefined;
+      }
+    };
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    // Copy the current playback position from one card to another so a cloned
+    // video does not flash its first frame when it takes over.
+    const syncVideoState = (source: HTMLElement, target: HTMLElement) => {
+      const sourceVideos = Array.from(source.querySelectorAll<HTMLVideoElement>('video'));
+      const targetVideos = Array.from(target.querySelectorAll<HTMLVideoElement>('video'));
+
+      targetVideos.forEach((video, index) => {
+        const sourceVideo = sourceVideos[index];
+        if (!sourceVideo) return;
+
+        const apply = () => {
+          try {
+            video.currentTime = sourceVideo.currentTime;
+          } catch {
+            /* seeking fails before metadata is ready */
+          }
+          if (sourceVideo.paused) video.pause();
+          else video.play().catch(() => {});
+        };
+
+        if (video.readyState >= 1) apply();
+        else video.addEventListener('loadedmetadata', apply, { once: true });
+      });
+    };
+
+    // Jump without letting the incoming card replay its scale/fade transition.
+    // Used when swapping a duplicated edge card for its real counterpart.
+    const silentReposition = (value: number) => {
+      const frozen = items();
+      frozen.forEach((item) => {
+        item.style.transition = 'none';
+      });
+
+      track.scrollLeft = value;
+      update();
+      void track.offsetWidth;
+
+      requestAnimationFrame(() => {
+        frozen.forEach((item) => {
+          item.style.transition = '';
+        });
+      });
+    };
+
+    const getCenteredItem = () => {
+      const visible = items();
+      if (!visible.length) return null;
+
+      const rect = track.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      let best: HTMLElement | null = null;
+      let bestDist = Infinity;
+
+      visible.forEach((item) => {
+        const r = item.getBoundingClientRect();
+        const dist = Math.abs(center - (r.left + r.width / 2));
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = item;
+        }
+      });
+
+      return best;
+    };
+
+    const dotIndexFor = (item: HTMLElement | null) => {
+      if (!item) return -1;
+      if (item.hasAttribute('data-carousel-clone')) {
+        return Number(item.getAttribute('data-clone-index') ?? '-1');
+      }
+      return originals().indexOf(item);
+    };
+
+    // If we stopped on a duplicated edge card, jump to the equivalent real
+    // card. The strip is periodic, so the visual position does not change.
+    const normalizePosition = () => {
+      const centered = getCenteredItem();
+      if (!centered || !centered.hasAttribute('data-carousel-clone')) return;
+
+      const index = Number(centered.getAttribute('data-clone-index') ?? '-1');
+      const target = originals()[index];
+      if (!target) return;
+
+      cancelScrollAnimation();
+      // Keep the same video frame when control passes to the real card.
+      if (centered.querySelector('video')) syncVideoState(centered, target);
+
+      disableSnap();
+      silentReposition(clampScroll(targetForItem(target)));
+      restoreSnap();
+    };
+
+    const scrollToPosition = (target: number, duration = SCROLL_DURATION) => {
+      const end = clampScroll(target);
+      const start = track.scrollLeft;
+      const distance = end - start;
+
+      clearNormalizeTimer();
+      cancelScrollAnimation();
+
+      if (reduceMotion || duration <= 0 || Math.abs(distance) < 1) {
+        track.scrollLeft = end;
+        update();
+        return;
+      }
+
+      disableSnap();
+      const startTime = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        track.scrollLeft = start + distance * easeInOutCubic(progress);
+
+        if (progress < 1) {
+          scrollFrame = requestAnimationFrame(step);
+        } else {
+          scrollFrame = undefined;
+          track.scrollLeft = end;
+          update();
+          restoreSnap();
+          normalizePosition();
+        }
+      };
+
+      scrollFrame = requestAnimationFrame(step);
+    };
+
+    const scrollToItem = (item: HTMLElement, duration = SCROLL_DURATION) => {
+      scrollToPosition(targetForItem(item), duration);
+    };
+
+    const updateControls = () => {
+      const canScroll = track.scrollWidth > track.clientWidth + 10;
+      prev.classList.toggle('hidden', !canScroll);
+      next.classList.toggle('hidden', !canScroll);
+      if (dotsWrap) dotsWrap.classList.toggle('hidden', originals().length < 2);
+    };
+
+    const update = () => {
+      const visible = items();
+      if (!visible.length) {
+        dots.forEach((dot) => {
+          dot.className = 'w-2 h-2 rounded-full bg-white/20 transition-all duration-300';
+        });
+        updateControls();
+        return;
+      }
+
+      const rect = track.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      let bestItem: HTMLElement | null = null;
+      let bestDist = Infinity;
+
+      visible.forEach((item) => {
+        const r = item.getBoundingClientRect();
+        const dist = Math.abs(center - (r.left + r.width / 2));
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestItem = item;
+        }
+
+        const active = dist < r.width / 2;
+        item.classList.toggle('scale-100', active);
+        item.classList.toggle('opacity-100', active);
+        item.classList.toggle('shadow-2xl', active);
+        item.classList.toggle('shadow-violet-600/30', active);
+        item.classList.toggle('scale-90', !active);
+        item.classList.toggle('opacity-50', !active);
+      });
+
+      const activeDot = dotIndexFor(bestItem);
+      dots.forEach((dot, index) => {
+        dot.className =
+          index === activeDot
+            ? 'h-2 w-8 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-300'
+            : 'w-2 h-2 rounded-full bg-white/20 transition-all duration-300 hover:bg-white/40';
+      });
+
+      updateControls();
+    };
+
+    // Clone the visible cards on both ends: [last .. first][real cards][first .. last]
+    // This is what makes the loop seamless and puts the last card before the first.
+    const rebuildClones = () => {
+      cancelScrollAnimation();
+      track.querySelectorAll('[data-carousel-clone]').forEach((clone) => clone.remove());
+
+      const real = originals();
+      if (real.length < 2) return;
+
+      const buildClones = () => {
+        const fragment = document.createDocumentFragment();
+        real.forEach((item, index) => {
+          const clone = item.cloneNode(true) as HTMLElement;
+          clone.setAttribute('data-carousel-clone', '');
+          clone.setAttribute('data-clone-index', String(index));
+          clone.setAttribute('aria-hidden', 'true');
+          clone.removeAttribute('id');
+          clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+          clone
+            .querySelectorAll<HTMLElement>('a, button, input, select, textarea')
+            .forEach((el) => el.setAttribute('tabindex', '-1'));
+
+          // Preload images so a clone never flashes its empty box, and hand the
+          // source card's playback position to the cloned video.
+          clone.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+            img.loading = 'eager';
+          });
+          syncVideoState(item, clone);
+
+          fragment.appendChild(clone);
+        });
+        return fragment;
+      };
+
+      track.prepend(buildClones());
+      track.append(buildClones());
+
+      document.dispatchEvent(new CustomEvent('carousel:clones-rebuilt'));
+    };
+
+    const buildDots = () => {
+      if (!dotsWrap) return;
+      dotsWrap.innerHTML = '';
+      dots = [];
+
+      const real = originals();
+      real.forEach((item, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Go to item ${index + 1} of ${real.length}`);
+        dot.className =
+          'w-2 h-2 rounded-full bg-white/20 transition-all duration-300 hover:bg-white/40';
+        dot.addEventListener('click', () => {
+          scrollToItem(item);
+          resetAutoplay();
+        });
+        dotsWrap.appendChild(dot);
+        dots.push(dot);
+      });
+    };
+
+    const scrollNext = () => {
+      const visible = items();
+      if (!visible.length) return;
+      const current = getCenteredItem();
+      const index = current ? visible.indexOf(current) : 0;
+      const target = visible[index + 1] ?? visible[0];
+      scrollToItem(target);
+    };
+
+    const scrollPrev = () => {
+      const visible = items();
+      if (!visible.length) return;
+      const current = getCenteredItem();
+      const index = current ? visible.indexOf(current) : 0;
+      const target = visible[index - 1] ?? visible[visible.length - 1];
+      scrollToItem(target);
+    };
+
+    const centerFirstItem = () => {
+      const first = originals()[0];
+      if (!first) return;
+      disableSnap();
+      silentReposition(clampScroll(targetForItem(first)));
+      restoreSnap();
+    };
+
+    const stopAutoplay = () => {
+      if (timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const startAutoplay = () => {
+      if (!autoplay) return;
+      stopAutoplay();
+      if (!inView) return;
+      if (originals().length < 2) return;
+      timer = window.setInterval(scrollNext, interval);
+    };
+
+    const resetAutoplay = () => {
+      stopAutoplay();
+      startAutoplay();
+    };
+
+    const refresh = (options: { reset?: boolean; rebuild?: boolean } = {}) => {
+      if (options.rebuild) rebuildClones();
+      buildDots();
+      update();
+      resetAutoplay();
+      if (options.reset) centerFirstItem();
+    };
+
+    track.addEventListener(
+      'scroll',
+      () => {
+        requestAnimationFrame(update);
+
+        // After manual scrolling settles, snap back from a duplicated card.
+        if (scrollFrame !== undefined) return;
+        clearNormalizeTimer();
+        normalizeTimer = window.setTimeout(() => {
+          normalizeTimer = undefined;
+          if (scrollFrame === undefined) normalizePosition();
+        }, NORMALIZE_DELAY);
+      },
+      { passive: true }
+    );
+
+    // Clicking a card (but not its media/lightbox or links) makes it active.
+    track.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('a, button, input, textarea, select, video')) return;
+
+      const item = target.closest<HTMLElement>('[data-carousel-item]');
+      if (!item) return;
+
+      scrollToItem(item);
+      resetAutoplay();
+    });
+
+    // Let manual wheel/touch scrolling win over an in-flight animation.
+    const cancelScroll = () => {
+      clearNormalizeTimer();
+      cancelScrollAnimation();
+    };
+    track.addEventListener('wheel', cancelScroll, { passive: true });
+    track.addEventListener('touchstart', cancelScroll, { passive: true });
+
+    next.addEventListener('click', () => {
+      scrollNext();
+      resetAutoplay();
+    });
+    prev.addEventListener('click', () => {
+      scrollPrev();
+      resetAutoplay();
+    });
+
+    root.addEventListener('mouseenter', stopAutoplay);
+    root.addEventListener('mouseleave', startAutoplay);
+    root.addEventListener('focusin', stopAutoplay);
+    root.addEventListener('focusout', startAutoplay);
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            inView = entry.isIntersecting;
+            if (inView) startAutoplay();
+            else stopAutoplay();
+          });
+        },
+        { threshold: 0.15 }
+      );
+      observer.observe(root);
+    }
+
+    document.addEventListener('carousel:refresh', (event) => {
+      const detail = (event as CustomEvent<{ reset?: boolean; rebuild?: boolean }>).detail;
+      refresh({ reset: Boolean(detail?.reset), rebuild: Boolean(detail?.rebuild) });
+    });
+    // Card widths change at breakpoints, so keep the same logical card centred.
+    window.addEventListener('resize', () => {
+      if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = undefined;
+        const centered = getCenteredItem();
+        const logicalIndex = centered
+          ? centered.hasAttribute('data-carousel-clone')
+            ? Number(centered.getAttribute('data-clone-index'))
+            : originals().indexOf(centered)
+          : 0;
+
+        refresh();
+        const target = originals()[logicalIndex] ?? originals()[0];
+        if (target) scrollToItem(target, 0);
+      }, 150);
+    });
+
+    refresh({ reset: true, rebuild: true });
+  });
+</script>
+
+<style>
+  [data-carousel-track] {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  [data-carousel-track]::-webkit-scrollbar {
+    display: none;
+  }
+</style>

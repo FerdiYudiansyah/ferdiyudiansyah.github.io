@@ -55,6 +55,42 @@ export const creativeCategories: {
  */
 export const creativeProjects: CreativeProject[] = [
   {
+    title: 'Pamflet Design',
+    description: 'A Pamflet Design with minimal style',
+    category: 'graphic-design',
+    tools: ['Figma'],
+    media: '/creative/graphic-design/PamfletDesign.png',
+    mediaType: 'image',
+    year: '2024',
+  },
+  {
+    title: 'Zoom Background Design',
+    description: 'A design for Zoom background',
+    category: 'graphic-design',
+    tools: ['Figma'],
+    media: '/creative/graphic-design/ZoomBackgroundDesign.png',
+    mediaType: 'image',
+    year: '2024',
+  },
+  {
+    title: 'Big Banner Design',
+    description: 'An Instagram banner with 2x3 size',
+    category: 'graphic-design',
+    tools: ['Figma'],
+    media: '/creative/graphic-design/BigBannerDesign.png',
+    mediaType: 'image',
+    year: '2024',
+  },
+  {
+    title: 'Live Report Template',
+    description: 'An Instagram template for live report as Instagram story',
+    category: 'graphic-design',
+    tools: ['Figma'],
+    media: '/creative/graphic-design/LiveReportTemplate.png',
+    mediaType: 'image',
+    year: '2024',
+  },
+  {
     title: 'September IG Post Template',
     description: 'A template for Instagram posts with the theme of coffee and autumn season',
     category: 'graphic-design',
@@ -64,8 +100,8 @@ export const creativeProjects: CreativeProject[] = [
     year: '2024',
   },
   {
-    title: 'September IG Post Template',
-    description: 'A template for Instagram banner that will be cut in 3 post with the theme of coffee and autumn season',
+    title: 'September IG Banner',
+    description: 'An Instagram banner that will be cut in 3 post with the theme of coffee and autumn season',
     category: 'graphic-design',
     tools: ['Figma'],
     media: '/creative/graphic-design/IGSeptemberBannerDesign.png',

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Starfield from '../components/Starfield.astro';
+import Carousel from '../components/Carousel.astro';
 import {
   creativeCategories,
   creativeProjects,
@@ -10,23 +11,22 @@ import {
 <Layout title="Ferdi Yudiansyah | Creative Works">
   <Starfield />
 
-  <main class="relative min-h-screen max-w-6xl mx-auto px-6 md:pr-28 py-12 pb-28 md:py-20">
-    <!-- Top bar -->
-    <header class="flex items-center justify-between gap-4 pb-8 border-b border-white/10">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl glass text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition"
-      >
-        <span>←</span>
-        <span>Back to Portfolio</span>
-      </a>
-    </header>
-
+  <main class="relative min-h-screen max-w-6xl mx-auto px-6 md:pr-28 pt-10 pb-28 md:pt-16 md:pb-20">
     <!-- Hero -->
-    <section class="mt-12 md:mt-16">
-      <p class="text-xs tracking-[0.3em] font-semibold text-cyan-300 uppercase">
-        CREATIVE ARCHIVE // VISUALS &amp; MOTION
-      </p>
+    <section>
+      <div class="flex items-start justify-between gap-4">
+        <p class="text-xs tracking-[0.3em] font-semibold text-cyan-300 uppercase">
+          CREATIVE ARCHIVE // VISUALS &amp; MOTION
+        </p>
+        <a
+          href="/"
+          class="shrink-0 -mt-1 inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl glass text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition"
+          aria-label="Back to Portfolio"
+        >
+          <span aria-hidden="true">←</span>
+          <span class="hidden sm:inline">Back to Portfolio</span>
+        </a>
+      </div>
       <h1 class="mt-4 font-display font-bold text-4xl md:text-6xl text-white">
         Creative <span class="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">Works</span>
       </h1>
@@ -56,14 +56,21 @@ import {
                 No projects added in {cat.label} yet.
               </div>
             ) : (
-              <div data-project-grid class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Carousel
+                id={`creative-carousel-${cat.id}`}
+                label={cat.label}
+                interval={6000}
+                dots={items.length > 1}
+                trackClass="px-[10%] md:px-[calc(50%-9.5rem)]"
+              >
                 {items.map((item) => (
                   <article
+                    data-carousel-item
                     data-media-type={item.mediaType ?? 'image'}
                     data-year={item.year ?? '0'}
-                    class="project-card group rounded-3xl overflow-hidden glass flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(124,58,237,0.2)]"
+                    class="project-card group flex-none w-[80%] max-w-[20rem] sm:w-[18rem] md:w-[19rem] snap-center rounded-3xl overflow-hidden glass flex flex-col select-none cursor-pointer transition-all duration-300 scale-90 opacity-50 hover:opacity-100 hover:shadow-[0_0_30px_rgba(124,58,237,0.2)]"
                   >
-                    <div class="relative aspect-video bg-slate-900 overflow-hidden">
+                    <div class="relative aspect-[4/3] bg-slate-950 overflow-hidden">
                       {item.mediaType === 'video' ? (
                         <video
                           src={item.media}
@@ -71,18 +78,36 @@ import {
                           muted
                           playsinline
                           preload="metadata"
-                          class="creative-video w-full h-full object-cover cursor-pointer"
+                          class="creative-video absolute inset-0 w-full h-full object-cover"
                         />
                       ) : (
                         <img
                           src={item.media}
                           alt={item.title}
-                          loading="lazy"
-                          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="eager"
+                          decoding="async"
+                          class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       )}
+
+                      <button
+                        type="button"
+                        data-lightbox
+                        data-lightbox-type={item.mediaType ?? 'image'}
+                        data-lightbox-src={item.media}
+                        data-lightbox-alt={item.title}
+                        class="absolute inset-0 z-10 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-inset"
+                        aria-label={`View ${item.title} full size`}
+                      >
+                        <span class="absolute bottom-3 right-3 w-9 h-9 rounded-xl bg-black/55 border border-white/15 text-white flex items-center justify-center backdrop-blur-sm transition-opacity duration-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                          </svg>
+                        </span>
+                      </button>
+
                       {item.year && (
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/60 text-slate-200 border border-white/10">
+                        <span class="pointer-events-none absolute top-3 right-3 z-20 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/60 text-slate-200 border border-white/10">
                           {item.year}
                         </span>
                       )}
@@ -115,7 +140,7 @@ import {
                     </div>
                   </article>
                 ))}
-              </div>
+              </Carousel>
             )}
           </section>
         );
@@ -141,37 +166,37 @@ import {
       aria-label="All Categories"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         All Categories
       </span>
     </button>
     <button
       data-filter="graphic-design"
-      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-cyan-100 hover:bg-cyan-300/20 hover:ring-1 hover:ring-cyan-200/30 transition-all duration-300"
       aria-label="Graphic Design"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         Graphic Design
       </span>
     </button>
     <button
       data-filter="3d-design-and-animation"
-      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-cyan-100 hover:bg-cyan-300/20 hover:ring-1 hover:ring-cyan-200/30 transition-all duration-300"
       aria-label="3D Design & Animation"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         3D Design &amp; Animation
       </span>
     </button>
     <button
       data-filter="video-editing"
-      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      class="filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-cyan-100 hover:bg-cyan-300/20 hover:ring-1 hover:ring-cyan-200/30 transition-all duration-300"
       aria-label="Video Editing"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         Video Editing
       </span>
     </button>
@@ -180,31 +205,31 @@ import {
 
     <button
       data-media-filter="all"
-      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center bg-white/15 text-white transition-all duration-300"
+      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center bg-cyan-300/25 text-cyan-50 ring-1 ring-cyan-200/30 transition-all duration-300"
       aria-label="All Media"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         All Media
       </span>
     </button>
     <button
       data-media-filter="image"
-      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-cyan-100 hover:bg-cyan-300/20 hover:ring-1 hover:ring-cyan-200/30 transition-all duration-300"
       aria-label="Images Only"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         Images Only
       </span>
     </button>
     <button
       data-media-filter="video"
-      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300"
+      class="media-filter-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-cyan-100 hover:bg-cyan-300/20 hover:ring-1 hover:ring-cyan-200/30 transition-all duration-300"
       aria-label="Videos Only"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         Videos Only
       </span>
     </button>
@@ -214,11 +239,11 @@ import {
     <button
       data-sort-toggle
       data-sort="desc"
-      class="sort-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-cyan-300 hover:text-white hover:bg-white/10 transition-all duration-300"
+      class="sort-btn group relative w-11 h-11 rounded-2xl flex items-center justify-center text-cyan-300 hover:text-cyan-100 hover:bg-cyan-300/20 hover:ring-1 hover:ring-cyan-200/30 transition-all duration-300"
       aria-label="Sort by year"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
-      <span class="sort-tooltip pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/95 border border-white/10 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-xl">
+      <span class="sort-tooltip pointer-events-none absolute right-[calc(100%+14px)] top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-100 via-white to-cyan-100 border border-white/70 text-slate-900 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
         Sort: Newest → Oldest
       </span>
     </button>
@@ -242,7 +267,7 @@ import {
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
     </button>
     <div class="w-px h-6 bg-white/10 mx-0.5 flex-none"></div>
-    <button data-media-filter="all" class="media-filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center bg-white/15 text-white transition" aria-label="All Media">
+    <button data-media-filter="all" class="media-filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center bg-cyan-300/25 text-cyan-50 ring-1 ring-cyan-200/30 transition" aria-label="All Media">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
     </button>
     <button data-media-filter="image" class="media-filter-btn flex-none w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 transition" aria-label="Images Only">
@@ -256,6 +281,41 @@ import {
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
     </button>
   </nav>
+
+  <!-- Full-size media lightbox -->
+  <div
+    id="media-lightbox"
+    class="fixed inset-0 z-[100] hidden flex-col items-center justify-center gap-4 bg-black/90 p-4 sm:p-8 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Media preview"
+  >
+    <button
+      id="lightbox-close"
+      type="button"
+      class="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full glass text-white flex items-center justify-center hover:bg-white/15 transition"
+      aria-label="Close preview"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <img
+      id="lightbox-image"
+      class="hidden max-h-[85vh] max-w-[92vw] object-contain rounded-2xl shadow-2xl shadow-black/60"
+      alt=""
+    />
+    <video
+      id="lightbox-video"
+      class="hidden max-h-[85vh] max-w-[92vw] rounded-2xl shadow-2xl shadow-black/60"
+      controls
+      loop
+      playsinline
+      preload="metadata"
+    ></video>
+    <p id="lightbox-caption" class="text-sm font-semibold text-slate-300 text-center"></p>
+  </div>
 </Layout>
 
 <script>
@@ -291,7 +351,7 @@ import {
       }
 
       let visibleCount = 0;
-      sec.querySelectorAll('.project-card').forEach((card) => {
+      sec.querySelectorAll('.project-card:not([data-carousel-clone])').forEach((card) => {
         const type = card.getAttribute('data-media-type');
         const mediaMatch = activeMedia === 'all' || activeMedia === type;
         if (mediaMatch) {
@@ -309,18 +369,30 @@ import {
         sec.classList.remove('hidden');
       }
     });
+
+    document.dispatchEvent(
+      new CustomEvent('carousel:refresh', { detail: { reset: true, rebuild: true } })
+    );
   }
 
   function applySort(order: 'asc' | 'desc') {
-    document.querySelectorAll('[data-project-grid]').forEach((grid) => {
-      const cards = Array.from(grid.querySelectorAll('.project-card'));
+    document.querySelectorAll<HTMLElement>('[data-category-section] [data-carousel-track]').forEach((track) => {
+      track.querySelectorAll('[data-carousel-clone]').forEach((clone) => clone.remove());
+      const cards = Array.from(
+        track.querySelectorAll<HTMLElement>('.project-card:not([data-carousel-clone])')
+      );
       cards.sort((a, b) => {
         const yearA = parseInt(a.getAttribute('data-year') || '0', 10);
         const yearB = parseInt(b.getAttribute('data-year') || '0', 10);
         return order === 'asc' ? yearA - yearB : yearB - yearA;
       });
-      cards.forEach((card) => grid.appendChild(card));
+      cards.forEach((card) => track.appendChild(card));
+      track.scrollTo({ left: 0 });
     });
+
+    document.dispatchEvent(
+      new CustomEvent('carousel:refresh', { detail: { reset: true, rebuild: true } })
+    );
   }
 
   buttons.forEach((btn) => {
@@ -344,9 +416,15 @@ import {
       activeMedia = btn.getAttribute('data-media-filter') || 'all';
       mediaButtons.forEach((b) => {
         const isMatch = b.getAttribute('data-media-filter') === activeMedia;
-        b.classList.remove('bg-white/15', 'text-white', 'text-slate-400');
+        b.classList.remove(
+          'bg-cyan-300/25',
+          'text-cyan-50',
+          'ring-1',
+          'ring-cyan-200/30',
+          'text-slate-400'
+        );
         if (isMatch) {
-          b.classList.add('bg-white/15', 'text-white');
+          b.classList.add('bg-cyan-300/25', 'text-cyan-50', 'ring-1', 'ring-cyan-200/30');
         } else {
           b.classList.add('text-slate-400');
         }
@@ -370,8 +448,7 @@ import {
   applySort('desc');
 
   // Autoplay videos when visible in viewport, pause when out of sight
-  const videos = document.querySelectorAll('.creative-video');
-  if ('IntersectionObserver' in window && videos.length) {
+  if ('IntersectionObserver' in window) {
     const videoObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -385,14 +462,86 @@ import {
       },
       { threshold: 0.25 }
     );
-    videos.forEach((v) => {
-      videoObserver.observe(v);
-      v.addEventListener('click', () => {
-        const video = v as HTMLVideoElement;
-        if (!video.controls) {
-          video.controls = true;
-        }
+
+    const observeVideos = () => {
+      document.querySelectorAll<HTMLVideoElement>('.creative-video').forEach((video) => {
+        videoObserver.observe(video);
       });
-    });
+    };
+
+    observeVideos();
+    document.addEventListener('carousel:clones-rebuilt', observeVideos);
   }
+
+  // Full-size media lightbox
+  const lightbox = document.getElementById('media-lightbox');
+  const lightboxImage = document.getElementById('lightbox-image') as HTMLImageElement | null;
+  const lightboxVideo = document.getElementById('lightbox-video') as HTMLVideoElement | null;
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxClose = document.getElementById('lightbox-close');
+  let lightboxTrigger: HTMLElement | null = null;
+
+  function openLightbox(trigger: HTMLElement) {
+    if (!lightbox || !lightboxImage || !lightboxVideo) return;
+
+    const src = trigger.getAttribute('data-lightbox-src') || '';
+    const type = trigger.getAttribute('data-lightbox-type') || 'image';
+    const alt = trigger.getAttribute('data-lightbox-alt') || '';
+
+    lightboxTrigger = trigger;
+
+    if (type === 'video') {
+      lightboxImage.classList.add('hidden');
+      lightboxImage.removeAttribute('src');
+      lightboxVideo.classList.remove('hidden');
+      lightboxVideo.src = src;
+      lightboxVideo.muted = true;
+      lightboxVideo.play().catch(() => {});
+    } else {
+      lightboxVideo.pause();
+      lightboxVideo.classList.add('hidden');
+      lightboxVideo.removeAttribute('src');
+      lightboxImage.classList.remove('hidden');
+      lightboxImage.src = src;
+      lightboxImage.alt = alt;
+    }
+
+    if (lightboxCaption) lightboxCaption.textContent = alt;
+    lightbox.classList.remove('hidden');
+    lightbox.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    lightboxClose?.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || !lightboxImage || !lightboxVideo) return;
+
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('flex');
+    lightboxVideo.pause();
+    lightboxVideo.removeAttribute('src');
+    lightboxImage.removeAttribute('src');
+    document.body.style.overflow = '';
+    lightboxTrigger?.focus();
+    lightboxTrigger = null;
+  }
+
+  // Delegated so carousel clone cards also open the lightbox.
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    const trigger = target?.closest<HTMLElement>('[data-lightbox]');
+    if (trigger) openLightbox(trigger);
+  });
+
+  lightboxClose?.addEventListener('click', closeLightbox);
+
+  lightbox?.addEventListener('click', (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && lightbox && !lightbox.classList.contains('hidden')) {
+      closeLightbox();
+    }
+  });
 </script>
