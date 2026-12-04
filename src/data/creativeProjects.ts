@@ -118,6 +118,15 @@ export const creativeProjects: CreativeProject[] = [
     year: '2023',
   },
   {
+    title: 'Minecraft Rotating Animation',
+    description: 'A minecraft rotating animation pose of the character Steve and a cow',
+    category: '3d-design-and-animation',
+    tools: ['Blender', 'Cycles'],
+    media: '/creative/3d-design-and-animation/MCRotatingAnimation.mp4',
+    mediaType: 'video',
+    year: '2026',
+  },
+  {
     title: 'City & Cars',
     description: '3D model of a city with houses, structures, and cars.',
     category: '3d-design-and-animation',
@@ -127,8 +136,8 @@ export const creativeProjects: CreativeProject[] = [
     year: '2026',
   },
   {
-    title: 'Satisfying Loop Animation',
-    description: 'A satisfying loop animation of 2 balls swinging perpendicularly without colliding with each other.',
+    title: 'Satisfying Animation',
+    description: 'A satisfying animation of 2 balls swinging perpendicularly without colliding with each other.',
     category: '3d-design-and-animation',
     tools: ['Blender', 'Cycles'],
     media: '/creative/3d-design-and-animation/LoopAnimation.mp4',
@@ -136,12 +145,12 @@ export const creativeProjects: CreativeProject[] = [
     year: '2022',
   },
   {
-    title: 'Sample Video Edit',
-    description: 'Replace this with your own video editing project.',
+    title: 'Minecraft Cow and Gun Edit',
+    description: 'An edit of minecraft gameplay with guns and cow with the music Bang Bang Bang',
     category: 'video-editing',
     tools: ['Premiere Pro', 'After Effects'],
-    media: 'https://picsum.photos/seed/video-editing/800/500',
-    mediaType: 'image',
+    media: '/creative/video-editing/TaczCowEdit.mp4',
+    mediaType: 'video',
     year: '2026',
   },
 ];
